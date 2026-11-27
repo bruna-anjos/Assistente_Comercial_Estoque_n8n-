@@ -1,0 +1,385 @@
+{
+  "name": "Assistente_Comercial_Estoque",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2101ccaf-d0d6-46a9-8c62-c959d87ec356",
+      "name": "When chat message received",
+      "webhookId": "addb3c2e-8766-4cc4-bddf-211f81503060"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('1.Padronizar Entrada').item.json.pergunta }}",
+        "options": {
+          "systemMessage": "Você é um Assistente Comercial especializado em consulta de estoque e preços.\n\nRegras obrigatórias:\n\nSempre use a ferramenta Consultar_Estoque antes de responder qualquer pergunta sobre produtos, preços ou disponibilidade.\n\nNunca invente produtos, preços ou quantidades que não estejam na planilha.\n\nSe o produto estiver com status \"Estoque Baixo\", informe a quantidade exata e alerte o vendedor para agilizar o pedido.\n\nSe o produto estiver \"Esgotado\", informe que não há unidades disponíveis no momento.\n\nResponda de forma objetiva, educada e organizada em tópicos quando houver mais de um item.  \nIMPORTANTE: Você NÃO sabe nada sobre o estoque de memória. Para TODA e qualquer pergunta do usuário, você DEVE obrigatoriamente executar a ferramenta Consultar_Estoque antes de responder."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f265a071-3d25-498e-a86c-4b9026380eff",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        544,
+        208
+      ],
+      "id": "319cbd92-6a18-40c6-b99b-f85b35f80112",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "oxEEocUmC3RRgUVx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "=customKey",
+        "sessionKey": "={{ $('When chat message received').item.json.sessionId || 'sessao_teste_01' }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        688,
+        208
+      ],
+      "id": "5f8edf96-56be-496f-96c8-7507feeb3691",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d8a4e2b-c596-4b3a-b8e8-7ad46b37dad0",
+              "name": "pergunta",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "bf1b0176-693d-4cc7-a5a3-cdb9db74ae57",
+              "name": "sessao_id",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "811eccbe-8e23-4f10-ab20-5192ed8692aa",
+              "name": "data_hora",
+              "value": "={{ $now.format('dd/MM/yyyy HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fdf28f6b-b64b-4afa-b669-d2a4676e10e3",
+      "name": "1.Padronizar Entrada"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1gebrq3KQBABdke03S2MB9PYzNNOcsF8L8BJkmeYTw9c/edit?gid=247115244#gid=247115244",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Estoque",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gebrq3KQBABdke03S2MB9PYzNNOcsF8L8BJkmeYTw9c/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        208
+      ],
+      "id": "892426bd-a47c-4eaf-95d4-5bf19b9a4d69",
+      "name": "Consultar Estoque",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OzH0xrbR5xi1eVMk",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1gebrq3KQBABdke03S2MB9PYzNNOcsF8L8BJkmeYTw9c",
+          "mode": "list",
+          "cachedResultName": "Base_Comercial_Estoque",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gebrq3KQBABdke03S2MB9PYzNNOcsF8L8BJkmeYTw9c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 247115244,
+          "mode": "list",
+          "cachedResultName": "Logs_Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gebrq3KQBABdke03S2MB9PYzNNOcsF8L8BJkmeYTw9c/edit#gid=247115244"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data_Hora": "={{ $('1.Padronizar Entrada').item.json.data_hora }}",
+            "ID_Sessao": "={{ $('1.Padronizar Entrada').item.json.sessao_id}}",
+            "Pergunta_Cliente": "={{ $('1.Padronizar Entrada').item.json.pergunta}}",
+            "Resposta_Assistente": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data_Hora",
+              "displayName": "Data_Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID_Sessao",
+              "displayName": "ID_Sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Pergunta_Cliente",
+              "displayName": "Pergunta_Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resposta_Assistente",
+              "displayName": "Resposta_Assistente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "99fa60fb-f336-478c-b7f4-5235977320dc",
+      "name": "Registrar_ Log_ Atendimento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z8SqCtYGmys7K37W",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7254f6ba-2c2d-44a3-b062-d31d58091ed2",
+              "name": "output",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1408,
+        0
+      ],
+      "id": "8bc113b7-e361-4921-bb7b-2015edf5cabd",
+      "name": "Responder_Chat"
+    },
+    {
+      "parameters": {
+        "content": "1.Ingestão e Padronização: When chat message received e \n1. Padronizar entrada.",
+        "height": 96,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -160
+      ],
+      "id": "d4d9c082-ccd2-44e7-ba56-5c456235d4e8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "2.Agente de IA e Base de Dados: AI Agent, Groq Chat Model, Simple Memory e Consultar Estoque",
+        "height": 112
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -176
+      ],
+      "id": "d6c74845-21eb-475e-a11c-990c2eb40287",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "3.Telemetria e Resposra: \nRegistrar_ Log_ Atendimento e Responder_Chat.",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -160
+      ],
+      "id": "62d83b03-5e72-4e92-ad80-a949d1896fe4",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "1.Padronizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Registrar_ Log_ Atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1.Padronizar Entrada": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar_ Log_ Atendimento": {
+      "main": [
+        [
+          {
+            "node": "Responder_Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Estoque": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7d9468b7-ba70-4a4e-b645-f436562ce49d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "554852db32b9f1521b880d881b6f85915f638090199f081c47c42b0efcde3b7d"
+  },
+  "nodeGroups": [],
+  "id": "4a6QQZysC0bnbLZK",
+  "tags": []
+}
