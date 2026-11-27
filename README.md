@@ -1,5 +1,4 @@
-# Assistente_Comercial_Estoque_n8n-
-Assistente comercial com IA no n8n para consulta de estoque, preços e alertas de reposição em tempo real via Google Sheets, com registro estruturado de logs de atendimento.
+
 
 # Assistente Comercial de Consulta de Estoque (n8n + IA + Google Sheets)
 
