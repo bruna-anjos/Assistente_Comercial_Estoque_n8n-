@@ -9,6 +9,8 @@ Automação inteligente desenvolvida no **n8n** que atua como assistente comerci
 Equipes comerciais frequentemente perdem tempo buscando preços e saldos em planilhas operacionais durante o atendimento ao cliente. Este fluxo automatiza a consulta via linguagem natural, aplica regras de negócio (alertas de estoque baixo e itens esgotados) e gera uma base estruturada de telemetria para acompanhar a demanda.
 
 ## Arquitetura do Fluxo
+<img width="1171" height="374" alt="Captura de tela 2026-11-27 151211" src="https://github.com/user-attachments/assets/ce6e638a-5c88-46b0-9170-85c06cc6dfc4" />
+
 
 
 O pipeline está dividido em três camadas:
@@ -17,6 +19,8 @@ O pipeline está dividido em três camadas:
 3. **Telemetria e Resposta (`Google Sheets` + `Set`):** Grava a pergunta, a resposta gerada e os metadados na aba `Logs_Atendimento` e devolve a resposta formatada ao chat.
 
 ## Estrutura da Base de Dados (Google Sheets)
+<img width="1081" height="490" alt="logs_atendimento" src="https://github.com/user-attachments/assets/fc17aa34-8bf9-485c-bf30-c57bb47abcfc" />
+
 
 * **Aba `Estoque` (Consulta):** `SKU`, `Produto`, `Categoria`, `Preco_Unitario`, `Qtd_Estoque`, `Estoque_Minimo`, `Status`.
 * **Aba `Logs_Atendimento` (Telemetria):** `Data_Hora`, `ID_Sessao`, `Pergunta_Cliente`, `Resposta_Assistente`.
