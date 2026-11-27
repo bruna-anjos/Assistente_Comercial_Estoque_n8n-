@@ -32,6 +32,6 @@ O pipeline está dividido em três camadas:
 
 ## Como Reproduzir
 1. Crie uma planilha no Google Sheets com as abas `Estoque` e `Logs_Atendimento` seguindo as colunas descritas acima.
-2. No **n8n**, crie um novo workflow, clique em **Import from File** e selecione `workflow/Assistente_Comercial_Estoque.json`.
+2. No **n8n**, crie um novo workflow, clique em **Import from File** e selecione `Assistente_Comercial_Estoque.json`.
 3. Configure suas credenciais da API do **Groq** e do **Google Sheets** nos respectivos nós e selecione a planilha criada.
 4. Ative o fluxo e teste pelo painel **Open chat**.
